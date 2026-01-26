@@ -1,0 +1,26 @@
+{
+  "$schema": "https://github.com/anthropics/anthropic-quickstarts/blob/main/mcp/config-schema.json",
+  "mcpServers": {
+    "deeptempo-findings": {
+      "command": "python3",
+      "args": ["servers/deeptempo_findings.py"],
+      "cwd": "${workspaceFolder}"
+    },
+    "tempo-flow": {
+      "command": "python3",
+      "args": ["servers/tempo_flow.py"],
+      "cwd": "${workspaceFolder}"
+    },
+    "approval": {
+      "command": "python3",
+      "args": ["servers/approval.py"],
+      "cwd": "${workspaceFolder}"
+    },
+    "attack-layer": {
+      "command": "python3",
+      "args": ["servers/attack_layer.py"],
+      "cwd": "${workspaceFolder}"
+    }
+  }
+}
+
