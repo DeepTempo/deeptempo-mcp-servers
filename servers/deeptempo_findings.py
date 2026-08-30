@@ -35,6 +35,11 @@ def jdump(obj, indent=2):
     return json.dumps(obj, cls=NumpyEncoder, indent=indent)
 
 
+def _nullable_float(value):
+    """Convert an anomaly score to a float without inventing one."""
+    return float(value) if value is not None else None
+
+
 def get_data_service():
     """
     Get DatabaseDataService instance (lazy initialization).
@@ -112,7 +117,12 @@ def list_findings(
         if cluster_id:
             findings = [f for f in findings if f.get('cluster_id') == cluster_id]
         if min_anomaly_score is not None:
-            findings = [f for f in findings if f.get('anomaly_score', 0) >= min_anomaly_score]
+            findings = [
+                f
+                for f in findings
+                if f.get('anomaly_score') is not None
+                and f['anomaly_score'] >= min_anomaly_score
+            ]
         
         results = [{k: v for k, v in f.items() if k != 'embedding'} for f in findings[:limit]]
         return jdump({"total": len(findings), "returned": len(results), "findings": results})
@@ -160,7 +170,7 @@ def nearest_neighbors(finding_id: str, k: int = 10, **kwargs) -> str:
                     "cluster_id": f.get('cluster_id'),
                     "severity": f.get('severity'),
                     "data_source": f.get('data_source'),
-                    "anomaly_score": float(f.get('anomaly_score', 0))
+                    "anomaly_score": _nullable_float(f.get('anomaly_score'))
                 })
         
         sims.sort(key=lambda x: x['similarity'], reverse=True)
@@ -227,7 +237,8 @@ def get_case(case_id: str, **kwargs) -> str:
         if hasattr(case, 'findings'):
             result["findings"] = [{
                 "finding_id": f.finding_id, "severity": f.severity,
-                "data_source": f.data_source, "anomaly_score": float(f.anomaly_score or 0),
+                "data_source": f.data_source,
+                "anomaly_score": _nullable_float(f.anomaly_score),
                 "timestamp": f.timestamp, "status": f.status
             } for f in case.findings]
         return jdump(result)
